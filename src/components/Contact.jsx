@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import emailjs from "@emailjs/browser";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -13,22 +14,38 @@ export default function Contact() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Here you can connect EmailJS later
-    console.log("Form Data:", formData);
+    try {
+      await emailjs.send(
+        "service_6nbj6x7",
+        "template_83tgy4e",
+        {
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          time: new Date().toLocaleString(),
+        },
+        "RuAFV_TMe2HjfvTpi"
+      );
 
-    setStatus("Message sent successfully!");
-    setFormData({ name: "", email: "", message: "" });
+      setStatus("✅ Message sent successfully!");
+      setFormData({
+        name: "",
+        email: "",
+        message: "",
+      });
+    } catch (error) {
+      console.error(error);
+      setStatus("❌ Failed to send message.");
+    }
 
     setTimeout(() => setStatus(""), 3000);
   };
 
   return (
     <section className="bg-black text-white py-20 px-6 md:px-20" id="contact">
-      
-      {/* Heading */}
       <div className="text-center mb-14">
         <h2 className="text-4xl md:text-5xl font-bold text-cyan-400">
           Contact Us
@@ -38,11 +55,8 @@ export default function Contact() {
         </p>
       </div>
 
-      {/* Form */}
       <div className="max-w-3xl mx-auto bg-white/5 border border-white/10 rounded-2xl p-8">
         <form onSubmit={handleSubmit} className="space-y-6">
-          
-          {/* Name */}
           <input
             type="text"
             name="name"
@@ -53,7 +67,6 @@ export default function Contact() {
             required
           />
 
-          {/* Email */}
           <input
             type="email"
             name="email"
@@ -64,7 +77,6 @@ export default function Contact() {
             required
           />
 
-          {/* Message */}
           <textarea
             name="message"
             placeholder="Your Message"
@@ -73,9 +85,8 @@ export default function Contact() {
             onChange={handleChange}
             className="w-full p-3 rounded-lg bg-black border border-white/10 focus:border-cyan-400 outline-none"
             required
-          ></textarea>
+          />
 
-          {/* Button */}
           <button
             type="submit"
             className="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-lg transition"
@@ -83,14 +94,12 @@ export default function Contact() {
             Send Message
           </button>
 
-          {/* Status */}
           {status && (
-            <p className="text-center text-green-400 text-sm">
-              {status}
-            </p>
+            <p className="text-center text-green-400">{status}</p>
           )}
         </form>
       </div>
     </section>
   );
 }
+
